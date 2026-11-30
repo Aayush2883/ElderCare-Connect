@@ -69,8 +69,8 @@ const Navbar = () => {
                 <div class="flex items-center space-x-4">
                   {/* User Info Badge */}
                   <div class="flex flex-col text-right">
-                    <span class="text-sm font-semibold text-slate-800">{user.name}</span>
-                    <span class="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">{user.role}</span>
+                    <span class="text-sm font-semibold text-slate-800">{user.name || user.email || 'User'}</span>
+                    <span class="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">{user.role || 'user'}</span>
                   </div>
 
                   <button
@@ -150,11 +150,11 @@ const Navbar = () => {
             <div class="px-6 py-6 border-b border-slate-100 bg-slate-50/50 space-y-1">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-primary-500 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-                  {user.name.charAt(0)}
+                  {(user.name || user.email || 'U').charAt(0).toUpperCase()}
                 </div>
                 <div>
-                  <h4 class="font-extrabold text-slate-800 text-sm leading-none">{user.name}</h4>
-                  <span class="text-[10px] uppercase font-bold text-primary-600 block mt-1">{user.role}</span>
+                  <h4 class="font-extrabold text-slate-800 text-sm leading-none">{user.name || user.email || 'User'}</h4>
+                  <span class="text-[10px] uppercase font-bold text-primary-600 block mt-1">{user.role || 'user'}</span>
                 </div>
               </div>
             </div>

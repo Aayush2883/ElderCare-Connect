@@ -1,167 +1,174 @@
-# ElderCare Connect - Elderly Nursing & Healthcare Assistance Services
+# ElderCare Connect
 
-ElderCare Connect is a complete full-stack MERN (MongoDB, Express, React, Node) application that connects elderly patients and their families with verified caregivers like nurses, physiotherapists, personal attendants, and post-hospital recovery assistants.
+A MERN stack web application that connects elderly patients and their families with verified caregivers (nurses, physiotherapists, personal attendants, and post-hospital recovery assistants).
 
----
+## Tech Stack
 
-## Technical Stack
-
-- **Frontend:** React.js, Vite, React Router, Tailwind CSS, Axios, Context API
-- **Backend:** Node.js, Express.js, Mongoose ODM
+- **Frontend:** React, Vite, React Router, Tailwind CSS, Axios
+- **Backend:** Node.js, Express, Mongoose
 - **Database:** MongoDB
-- **Security:** JWT Authentication (stored in local storage), bcryptjs password hashing
-- **Development Tooling:** Concurrently (runs client & server together)
+- **Auth & Uploads:** JWT, bcryptjs, Multer, Cloudinary (with local disk fallback)
+- **Email:** Nodemailer (falls back to console logs when SMTP is not configured)
+- **Testing & CI:** Node.js built-in test runner (`node:test`), GitHub Actions
 
----
-
-## Directory Structure
+## Project Structure
 
 ```text
 eldercare-connect/
-├── package.json              # Root package config (runs client and server concurrently)
+├── .github/workflows/        # CI workflow (runs backend tests on push & PR)
+├── package.json              # Root scripts to run client, server, and tests
 ├── backend/
-│   ├── config/               # DB connection configurations
-│   ├── controllers/          # Request controllers (MVC logic)
-│   ├── middleware/           # Protected route locks & JWT validations
-│   ├── models/               # Mongoose DB Schemas
-│   ├── routes/               # API route maps
-│   ├── utils/                # Seeder scripts
-│   ├── server.js             # Entry Express app
-│   └── package.json          # Node server dependencies
+│   ├── config/               # MongoDB connection setup
+│   ├── controllers/          # Route handlers
+│   ├── middleware/           # Auth, validation, rate-limiting, upload, error handling
+│   ├── models/               # Mongoose schemas
+│   ├── routes/               # Express API routes
+│   ├── services/             # Email service
+│   ├── templates/            # HTML email templates
+│   ├── tests/                # Unit & integration tests + helpers/fixtures
+│   ├── utils/                # File helpers and DB seeder
+│   ├── app.js                # Express app factory
+│   ├── server.js             # Server entry point
+│   └── package.json
 └── frontend/
     ├── src/
-    │   ├── assets/           # Visual UI media
-    │   ├── components/       # Navbars, Protect wrappers, Card lists
-    │   ├── context/          # React AuthContext session manager
-    │   ├── layouts/          # Dashboard shells
-    │   ├── pages/            # Public, family-patient, caregiver, admin screens
-    │   ├── routes/           # React Router route shields
-    │   ├── services/         # Axios API interceptor configurations
-    │   ├── App.jsx           # Mount elements
-    │   ├── main.jsx          # Bootstrap scripts
-    │   └── index.css         # Tailwind directives
-    ├── tailwind.config.js    # Styling adjustments
-    └── index.html            # Core template with Google Fonts
+    │   ├── components/       # Shared UI components and route guards
+    │   ├── context/          # AuthContext
+    │   ├── layouts/          # Dashboard layouts
+    │   ├── pages/            # Public, patient, caregiver, and admin pages
+    │   ├── routes/           # Route definitions
+    │   └── services/         # Axios API client
+    └── package.json
 ```
 
----
-
-## Setup & Running Locally
+## Getting Started
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) installed
-- [MongoDB](https://www.mongodb.com/try/download/community) installed and running locally on your default port (`27017`)
 
-### Installation & Launch
+- Node.js (v20+ recommended)
+- MongoDB (local instance on port `27017` or a MongoDB Atlas URI)
 
-1. **Clone or Navigate to the directory:**
+### Local Setup
+
+1. **Clone the repository:**
    ```bash
-   cd C:/Users/Ayush Kumar/.gemini/antigravity-ide/scratch/eldercare-connect
+   git clone https://github.com/Aayush2883/ElderCare-Connect.git
+   cd ElderCare-Connect
    ```
 
-2. **Install all dependencies:**
-   This command installs dependencies for root, backend, and frontend folders automatically:
+2. **Install dependencies:**
    ```bash
    npm install
+   npm install --prefix backend
+   npm install --prefix frontend
    ```
 
-3. **Run the development servers concurrently:**
+3. **Configure environment variables:**
+   Copy `backend/.env.example` to `backend/.env` and fill in your values:
+   ```env
+   PORT=5000
+   NODE_ENV=development
+   MONGODB_URI=mongodb://127.0.0.1:27017/eldercare-connect
+   JWT_SECRET=your_jwt_secret
+   BACKEND_URL=http://localhost:5000
+   FRONTEND_URL=http://localhost:3000
+   ```
+
+4. **Run the app:**
    ```bash
    npm run dev
    ```
+   - Backend API: `http://localhost:5000`
+   - Frontend: `http://localhost:5173`
 
-   This launches:
-   - **Express Server:** http://localhost:5000
-   - **React/Vite App:** http://localhost:5173
+## Seeding & Demo Accounts
 
----
+If the database has no users on startup, the server automatically seeds sample data. You can also re-seed manually:
 
-## Database Seeding & Demo accounts
-
-The application **automatically seeds the database** upon startup if it finds no registered users, allowing you to evaluate all three roles immediately without manual inputs.
-
-### Pre-configured Accounts:
-
-1. **Administrator Console:**
-   - **Email:** `admin@eldercare.com`
-   - **Password:** `admin123`
-   
-2. **Standard User (Family / Elderly Booking):**
-   - **Email:** `user@eldercare.com`
-   - **Password:** `user123`
-   
-3. **Caregiver Profile (Registered Nurse):**
-   - **Email:** `nurse1@eldercare.com`
-   - **Password:** `caregiver123`
-
-You can manually force-seed or clear-reseed data at any time by running:
 ```bash
 npm run seed
 ```
 
----
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| Admin | `admin@eldercare.com` | `admin123` |
+| Patient / Family | `user@eldercare.com` | `user123` |
+| Caregiver | `nurse1@eldercare.com` | `caregiver123` |
 
-## API Routes Overview
+## API Endpoints
 
-### 🔐 Authentication (`/api/auth`)
-- `POST /register` - Register a standard user or caregiver
-- `POST /login` - Sign in and get JWT token
-- `GET /profile` - Retrieve active user and profile details
-- `GET /users` - [Admin] List all registered user accounts
-- `DELETE /users/:id` - [Admin] Remove user from database
+### Auth (`/api/auth`)
+- `POST /register` — Register a user or caregiver
+- `POST /login` — Authenticate and receive a JWT
+- `GET /profile` — Get current user profile (protected)
+- `GET /verify-email/:token` — Verify email address
+- `POST /resend-verification` — Resend verification email
+- `POST /upload-degree` — Upload caregiver degree document (protected)
+- `GET /users` — List all users (admin)
+- `DELETE /users/:id` — Delete a user (admin)
 
-### 👵 Patients (`/api/patients`)
-- `POST /` - Register a patient profile
-- `GET /` - List family patients (Admin lists all)
-- `GET /:id` - Retrieve patient details
-- `PUT /:id` - Update patient details
-- `DELETE /:id` - Remove patient profile
+### Patients (`/api/patients`)
+- `POST /` — Create a patient profile
+- `GET /` — List patients for current user (or all for admin)
+- `GET /:id` — Get patient details
+- `PUT /:id` — Update patient details
+- `DELETE /:id` — Delete patient profile
 
-### 🩺 Caregivers (`/api/caregivers`)
-- `GET /` - List verified caregivers (supports `specialization` and `serviceArea` search query parameters)
-- `POST /` - Upsert caregiver qualifications, specialization, and availability shifts
-- `PUT /:id` - Update profile settings
-- `PUT /:id/verify` - [Admin] Set verification status to `verified` or `rejected`
+### Caregivers (`/api/caregivers`)
+- `GET /` — List caregivers (supports `specialization` and `serviceArea` filters)
+- `POST /` — Create or update caregiver profile (caregiver)
+- `GET /:id` — Get caregiver details
+- `PUT /:id` — Update caregiver profile
+- `PUT /:id/verify` — Approve or reject caregiver verification (admin)
 
-### 🗓️ Bookings (`/api/bookings`)
-- `POST /` - Request a booking appointment
-- `GET /` - List bookings mapped to role (User gets theirs, Caregiver gets theirs, Admin gets all)
-- `PUT /:id/status` - Transition booking status (`pending` -> `accepted` -> `ongoing` -> `completed` / `cancelled`)
-- `DELETE /:id` - [Admin] Delete booking entry
-- `GET /admin/analytics` - [Admin] Calculate users, bookings, ratings, and monthly booking statistics
+### Services (`/api/services`)
+- `GET /` — List available care services
+- `POST /`, `PUT /:id`, `DELETE /:id` — Manage services (admin)
 
-### 📝 Care Notes & Feedback (`/api/care-notes`, `/api/reviews`)
-- `POST /care-notes` - [Caregiver] Add care note to booking session
-- `GET /care-notes/booking/:bookingId` - View notes history for booking
-- `POST /reviews` - [User] Submit star rating and comment for completed booking
-- `GET /reviews` - List reviews logs for caregiver
+### Bookings (`/api/bookings`)
+- `POST /` — Create a booking
+- `GET /` — List bookings for the logged-in user/caregiver (or all for admin)
+- `GET /:id` — Get booking details
+- `PUT /:id/status` — Update booking status (`pending` -> `accepted` -> `ongoing` -> `completed` / `cancelled`)
+- `DELETE /:id` — Delete a booking (admin)
+- `GET /admin/analytics` — Platform stats and monthly booking metrics (admin)
 
----
+### Care Notes & Reviews (`/api/care-notes`, `/api/reviews`)
+- `POST /api/care-notes` — Add a care note to a booking (caregiver)
+- `GET /api/care-notes/booking/:bookingId` — View care notes for a booking
+- `POST /api/reviews` — Submit a rating and review (patient/user)
+- `GET /api/reviews` — List caregiver reviews
 
-## Deployment Ready Instructions
+## Running Tests
+
+Backend unit and API integration tests live under `backend/tests/`. They use Node's built-in test runner (`node --test`) with a Supertest-style HTTP helper (`backend/tests/helpers/testFramework.js`) and never touch the production database.
+
+```bash
+# Run all tests with coverage
+npm test
+
+# Run unit tests only
+npm run test:unit
+
+# Run integration tests only
+npm run test:integration
+
+# Run with coverage report
+npm run test:coverage
+```
+
+GitHub Actions (`.github/workflows/tests.yml`) runs `npm test` in `backend/` on pushes and pull requests to `main`/`master`.
+
+## Deployment
 
 ### Backend (Render)
-1. Log in to [Render](https://render.com/).
-2. Click **New +** > **Web Service**.
-3. Link your GitHub repository.
-4. Set settings:
-   - **Build Command:** `npm install`
-   - **Start Command:** `node server.js` (pointing to the `backend` folder as the root directory or setting directory paths).
-5. Add Environment Variables:
-   - `MONGODB_URI` - Atlas connection URI link
-   - `JWT_SECRET` - Random crypt key string
-   - `NODE_ENV` - `production`
+- **Root Directory:** `backend`
+- **Build Command:** `npm install`
+- **Start Command:** `node server.js`
+- **Environment Variables:** `MONGODB_URI`, `JWT_SECRET`, `NODE_ENV=production`
 
 ### Frontend (Netlify)
-1. Log in to [Netlify](https://www.netlify.com/).
-2. Create **New Site from Git**.
-3. Set configuration settings:
-   - **Base directory:** `frontend`
-   - **Build command:** `npm run build`
-   - **Publish directory:** `dist`
-4. Set up proxy redirects:
-   Create a `_redirects` file in your `frontend/public/` folder to route API requests correctly:
-   ```text
-   /api/*  https://your-render-backend-url.onrender.com/api/:splat  200
-   /*      /index.html  200
-   ```
+- **Base Directory:** `frontend`
+- **Build Command:** `npm run build`
+- **Publish Directory:** `dist`
+- Make sure `frontend/public/_redirects` points `/api/*` to your deployed backend URL.

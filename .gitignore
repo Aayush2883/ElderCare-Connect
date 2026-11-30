@@ -12,3 +12,9 @@ frontend/.env
 backend/uploads/
 uploads/
 
+# Build, coverage & IDE artifacts
+frontend/dist/
+frontend/.cph/
+backend/coverage/
+
+

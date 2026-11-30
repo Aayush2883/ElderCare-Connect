@@ -32,7 +32,7 @@ const seedData = async () => {
 
     // 1. Create Admin
     const admin = await User.create({
-      name: 'Rajesh Kumar (Admin)',
+      name: 'Ayush Kumar (Admin)',
       email: 'admin@eldercare.com',
       password: 'admin123', // Pre-saved hook handles hashing but we can write direct or let User model handle it
       phone: '9876543210',
@@ -43,7 +43,7 @@ const seedData = async () => {
 
     // 2. Create Caregiver Users & Profiles
     const cg1User = await User.create({
-      name: 'Priya Sharma',
+      name: 'Sonam Bajwa',
       email: 'nurse1@eldercare.com',
       password: 'caregiver123',
       phone: '9811223344',
@@ -66,7 +66,7 @@ const seedData = async () => {
     });
 
     const cg2User = await User.create({
-      name: 'Amit Patel',
+      name: 'Dipesh Saroj',
       email: 'physio1@eldercare.com',
       password: 'caregiver123',
       phone: '9822334455',
@@ -89,7 +89,7 @@ const seedData = async () => {
     });
 
     const cg3User = await User.create({
-      name: 'Ananya Rao',
+      name: 'Ananya',
       email: 'attendant1@eldercare.com',
       password: 'caregiver123',
       phone: '9833445566',
@@ -112,7 +112,7 @@ const seedData = async () => {
     });
 
     const cg4User = await User.create({
-      name: 'Rohan Verma',
+      name: 'Akshat Nawaria',
       email: 'caregiver2@eldercare.com',
       password: 'caregiver123',
       phone: '9844556677',
@@ -135,7 +135,7 @@ const seedData = async () => {
     });
 
     const cg5User = await User.create({
-      name: 'Sunita Deshmukh',
+      name: 'Divyansh Lal',
       email: 'caregiver3@eldercare.com',
       password: 'caregiver123',
       phone: '9855667788',
